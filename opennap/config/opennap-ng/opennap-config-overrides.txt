@@ -1,0 +1,32 @@
+# retro-lan overrides for opennap-ng.
+#
+# opennap-ng 0.49.1 reads EXACTLY ONE config file:
+# <prefix>/share/opennap-ng/opennap-config.txt (FILENAME_CONFIG in
+# src/opennap.h). A file named plain `config` in that directory is silently
+# ignored — see "How the config is actually applied" in README.md.
+#
+# provision.sh appends this block to the sample opennap-config.txt installed
+# by `make install`. The parser is last-value-wins (verified), so values here
+# override the sample defaults above them.
+
+# Cosmetic: shows up in client server lists / MOTD. Any FQDN-shaped string
+# works; nothing resolves it.
+server_name opennap.retro.lan
+listen_address 0.0.0.0
+server_ports 8888
+
+# LAN use: lift the public-server training wheels
+max_connections 64
+max_shared 200000
+max_results 500
+registered_only off
+auto_register on
+
+# don't punish the one "user" sharing the whole music library
+eject_when_full off
+
+# All official-client traffic arrives via napswap on this same host, so every
+# 2.0-beta client (and the resident nap-client) shares ONE source IP as far
+# as opennap can tell. The default max_clones of 3 mysteriously locks out the
+# third-or-so client; raise it well clear of that.
+max_clones 32

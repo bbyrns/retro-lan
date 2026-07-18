@@ -1,0 +1,19 @@
+Send the version-check reply unconditionally instead of only to
+fully-registered user connections. The official Napster 2.0-beta client
+expects this during login, before the connection is classed as a user.
+
+Apply from the opennap-ng-0.49.1 source root with: patch -p1
+
+--- a/src/handler.c
++++ b/src/handler.c
+@@ -93,8 +93,8 @@
+     (void) pkt;
+     (void) tag;
+     (void) len;
+-    if (ISUSER (con))
+-	send_cmd (con, MSG_CLIENT_VERSION_CHECK, "");
++/*    if (ISUSER (con)) */
++    send_cmd (con, MSG_CLIENT_VERSION_CHECK, "");
+ }
+
+ /* certain user commands need to be exempt from flood control or the server

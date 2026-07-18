@@ -1,0 +1,123 @@
+From e91ce3457eacb460f6f510fc76d63d9037111cf9 Mon Sep 17 00:00:00 2001
+From: bbyrns <brookb@gmail.com>
+Date: Thu, 16 Jul 2026 09:55:09 -0600
+Subject: [PATCH 1/2] Add paramstrip.txt fallback for stripping query
+ parameters on 404
+
+Sites listed in paramstrip.txt (whitelist-style wildcard patterns) get
+their query string stripped as a fallback when the exact URL isn't
+archived: the availability API lookup tries a stripped candidate, and a
+403/404 from Wayback redirects to the param-less URL. Fixes archived
+pages failing to load in the Napster client's browser window, which
+appends session parameters to every URL.
+
+Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
+---
+ paramstrip.txt  |  1 +
+ waybackproxy.py | 61 ++++++++++++++++++++++++++++++++++++++++---------
+ 2 files changed, 51 insertions(+), 11 deletions(-)
+ create mode 100644 paramstrip.txt
+
+diff --git a/paramstrip.txt b/paramstrip.txt
+new file mode 100644
+index 0000000..9053c2c
+--- /dev/null
++++ b/paramstrip.txt
+@@ -0,0 +1 @@
++*.napster.com
+diff --git a/waybackproxy.py b/waybackproxy.py
+index b674ba3..20104db 100644
+--- a/waybackproxy.py
++++ b/waybackproxy.py
+@@ -113,6 +113,21 @@ class SharedState:
+ 			if self.whitelist[i][-2:] == '/*':
+ 				self.whitelist.append(self.whitelist[i][:-2])
+ 
++		# Read param-strip list: sites where query parameters should be
++		# stripped as a fallback when the exact URL isn't archived.
++		try:
++			with open('paramstrip.txt', 'r') as f:
++				self.paramstrip = f.read().splitlines()
++		except:
++			self.paramstrip = []
++
++		# Add paramstrip entries for base domains and URLs on wildcard matches.
++		for i in range(len(self.paramstrip)):
++			if self.paramstrip[i][:2] == '*.':
++				self.paramstrip.append(self.paramstrip[i][2:])
++			if self.paramstrip[i][-2:] == '/*':
++				self.paramstrip.append(self.paramstrip[i][:-2])
++
+ shared_state = SharedState()
+ 
+ class Handler(socketserver.BaseRequestHandler):
+@@ -295,17 +310,25 @@ class Handler(socketserver.BaseRequestHandler):
+ 					# In cache => replace URL immediately.
+ 					request_url = new_url
+ 				elif WAYBACK_API:
+-					# Not in cache => contact API.
+-					try:
+-						availability_endpoint = 'https://archive.org/wayback/available?url=' + urllib.parse.quote_plus(availability_url) + '&timestamp=' + effective_date[:14]
+-						availability = json.loads(self.shared_state.http.request('GET', availability_endpoint, timeout=10, retries=1).data)
+-						closest = availability.get('archived_snapshots', {}).get('closest', {})
+-						new_date = closest.get('timestamp', None)
+-					except:
+-						_print('[!] Failed to fetch Wayback availability data')
+-						new_date = None
+-
+-					if new_date and new_date != effective_date[:14]:
++					# Not in cache => contact API. Try the exact URL first, then
++					# without query parameters on sites listed in paramstrip.txt.
++					candidates = [availability_url]
++					if '?' in availability_url and self.should_strip_params(availability_url):
++						candidates.append(availability_url.split('?')[0])
++					new_date = None
++					for candidate in candidates:
++						try:
++							availability_endpoint = 'https://archive.org/wayback/available?url=' + urllib.parse.quote_plus(candidate) + '&timestamp=' + effective_date[:14]
++							availability = json.loads(self.shared_state.http.request('GET', availability_endpoint, timeout=10, retries=1).data)
++							closest = availability.get('archived_snapshots', {}).get('closest', {})
++							new_date = closest.get('timestamp', None)
++						except:
++							_print('[!] Failed to fetch Wayback availability data')
++							new_date = None
++						if new_date:
++							break
++
++					if new_date and (new_date != effective_date[:14] or candidate != availability_url):
+ 						# Returned date is different.
+ 						new_url = closest['url']
+ 
+@@ -382,6 +405,13 @@ class Handler(socketserver.BaseRequestHandler):
+ 					self.drain_conn(conn)
+ 					conn.release_conn()
+ 					return
++				# Fall back to retrying without query parameters on sites listed in paramstrip.txt.
++				if '?' in archived_url and self.should_strip_params(archived_url):
++					stripped = archived_url.split('?', 1)[0]
++					self.drain_conn(conn)
++					conn.release_conn()
++					_print('[r] [q]', stripped)
++					return self.send_redirect_page(http_version, stripped, 302)
+ 			#elif conn.status in (301, 302): # redirect loop detection currently unused
+ 			#	self.drain_conn(conn)
+ 			#	conn.release_conn()
+@@ -759,6 +789,15 @@ class Handler(socketserver.BaseRequestHandler):
+ 		self.request.send(settingspage.encode('utf8', 'ignore'))
+ 		self.request.close()
+ 
++	def should_strip_params(self, url):
++		"""True if this URL's site is listed in paramstrip.txt for query-param stripping."""
++		parsed = urllib.parse.urlparse(url if '://' in url else 'http://' + url)
++		hostname = parsed.netloc.split(':')[0]
++		hostpath = hostname + parsed.path
++		return any(fnmatch.fnmatch(hostname, entry) or
++		           ('/' in entry and fnmatch.fnmatch(hostpath, entry))
++		           for entry in self.shared_state.paramstrip)
++
+ 	def sanitize_redirect(self, url):
+ 		"""Sanitize an URL for client-side redirection."""
+ 		if url[0] != '/' and '://' not in url:
+-- 
+2.43.0
+

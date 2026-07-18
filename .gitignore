@@ -1,0 +1,18 @@
+# Site-specific values live in retro-lan.env — never commit it.
+retro-lan.env
+
+# Raw extraction material from the live system (pre-sanitization) must never
+# end up in this repo, even if a copy is dropped here by accident.
+extraction/
+SECRETS-FOUND.md
+
+# Build/runtime debris
+venv/
+__pycache__/
+*.pyc
+*.tar.gz
+*.tgz
+
+# Editor/OS noise
+*.swp
+.DS_Store

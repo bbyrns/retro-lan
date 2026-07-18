@@ -1,0 +1,30 @@
+Advertise Windows-style backslash paths to Napster 2.0-beta clients.
+
+The Napster 2.0 betas mishandle forward-slash paths when saving
+(c:\MUSIC\/1/... => CreateFile failure), so masqueraded filenames are
+converted to backslashes before being advertised.
+
+Apply from the nap-1.5.4 source root with: patch -p1
+
+--- a/src/library.c
++++ b/src/library.c
+@@ -29,6 +29,10 @@
+ masquerade_t *masqlist = NULL;
+ int masqcounter = 0;
+
++/* Napster 2.0 betas mishandle forward-slash paths when saving
++ *    (c:\MUSIC\/1/... => CreateFile failure), so advertise Windows-style. */
++static void slash_to_backslash(char *s) { for (; *s; s++) if (*s == '/') *s = '\\'; }
++
+ /* read the library file SD into a library data structure. Return NULL
+    on failure. */
+ library_t *read_library_file(char *sd) {
+@@ -435,6 +439,8 @@
+     if (nvar_default("nomasq", 0) == 0) {
+       /* do filename masquerading */
+       vfn = masquerade(elt->lfn);
++      if (vfn)
++	slash_to_backslash(vfn);   /* Windows-style for 2.0-beta clients */
+       free(elt->lfn);
+       elt->lfn = vfn;
+     }

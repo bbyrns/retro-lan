@@ -1,0 +1,13 @@
+[Unit]
+Description=Napster byte-order proxy (official client, port 8890)
+After=opennap.service
+Wants=opennap.service
+
+[Service]
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/opennap/napswap.py
+Restart=on-failure
+User=nap
+
+[Install]
+WantedBy=multi-user.target

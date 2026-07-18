@@ -1,0 +1,25 @@
+# TEMPLATE — format reference for /opt/opennap/share/opennap-ng/opennap-users.txt
+# DO NOT install this file verbatim: the hashes below are placeholders and
+# would only lock the nicks out. Create real accounts as described in
+# README.md ("Users, passwords, and the Elite promotion") — short version:
+# log in once (auto_register creates the account at level User), stop the
+# server with systemctl (SIGTERM is what triggers the database dump), then
+# edit the level field offline.
+#
+# One line per account, space-separated; the real file starts with ":version 1"
+# and contains NO comment lines:
+#
+#   <nick> <password-hash> <email> <level> <created-ts> <lastseen-ts> <flags>
+#
+#   password-hash  "1,<salt>,<digest>" as produced by opennap's hashing
+#                  (see mkpass notes in README.md)
+#   email          free text; auto_register writes "unknown"
+#   level          Leech | User | Moderator | Admin | Elite
+#                  !! the sharing nick (library) must stay "User" — see the
+#                  !! no_share_level gotcha in README.md
+#   created/lastseen  unix timestamps; flags  0
+#
+# Example (placeholder hashes):
+:version 1
+admin 1,XXXXXXXX,XXXXXXXXXXXXXXXXXXXXXX unknown Elite 0 0 0
+library 1,XXXXXXXX,XXXXXXXXXXXXXXXXXXXXXX unknown User 0 0 0

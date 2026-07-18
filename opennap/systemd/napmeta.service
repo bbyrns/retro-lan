@@ -1,0 +1,11 @@
+[Unit]
+Description=Napster metaserver (ports 8875/8876)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/opennap/metaserver.py
+Restart=on-failure
+User=nap
+
+[Install]
+WantedBy=multi-user.target

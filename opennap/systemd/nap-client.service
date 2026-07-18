@@ -1,0 +1,16 @@
+[Unit]
+Description=nap sharing client (tmux)
+After=opennap.service
+Wants=opennap.service
+RequiresMountsFor=/mnt/nas
+
+[Service]
+Type=forking
+User=nap
+ExecStart=/usr/bin/tmux new-session -d -s nap-client '/opt/nap/bin/nap; exec bash'
+ExecStop=/usr/bin/tmux kill-session -t nap-client
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

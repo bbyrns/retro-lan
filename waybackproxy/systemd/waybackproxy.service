@@ -1,0 +1,15 @@
+[Unit]
+Description=WaybackProxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nobody
+WorkingDirectory=/opt/waybackproxy
+ExecStart=/opt/waybackproxy/venv/bin/python3 waybackproxy.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

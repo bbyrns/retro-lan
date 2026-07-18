@@ -1,0 +1,13 @@
+[Unit]
+Description=OpenNap-NG indexing server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=nap
+ExecStart=/opt/opennap/sbin/opennap
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

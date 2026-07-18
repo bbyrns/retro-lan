@@ -1,0 +1,4 @@
+*.frogfind.com
+*.floodgap.com
+*.68k.news
+*.yarchive.net

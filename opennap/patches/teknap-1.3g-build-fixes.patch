@@ -1,0 +1,68 @@
+Build fixes for TekNap 1.3g on modern toolchains (optional — TekNap is not
+part of the running stack, but the reference build kept a working tree of it
+for experiments).
+
+- status.c: `## x` token-paste in a macro is invalid where plain `x` is meant
+- term.c: drop conflicting tparm() extern (modern curses declares it)
+- share.c / timer.c: un-static two symbols referenced across objects
+- irc_std.h: fix the gcc version check `(__GNUC__ >= 2) && (__GNUC_MINOR__ >= 7)`,
+  which is false for e.g. gcc 12.2/13.3 and made TekNap delete the __inline
+  keyword; with glibc >= 2.38 (inline pthread_equal in headers) that causes
+  "multiple definition of pthread_equal" at link time
+
+Apply from the TekNap source root with: patch -p1
+
+--- a/source/share.c	2001-02-04 18:22:16.000000000 -0600
++++ b/source/share.c	2026-07-18 14:09:50.248369977 -0600
+@@ -38,7 +38,7 @@
+ 
+ static pthread_mutex_t quit_mutex = PTHREAD_MUTEX_INITIALIZER;
+ 
+-static pthread_mutex_t fserv_struct_mutex = PTHREAD_MUTEX_INITIALIZER;
++pthread_mutex_t fserv_struct_mutex = PTHREAD_MUTEX_INITIALIZER;
+ pthread_mutex_t shared_count_mutex = PTHREAD_MUTEX_INITIALIZER;
+ static void share_thread_signal_setup(void);
+ 
+--- a/source/status.c	2001-01-17 15:20:21.000000000 -0600
++++ b/source/status.c	2026-07-18 14:09:50.248724828 -0600
+@@ -38,7 +38,7 @@
+  * Maximum number of "%" expressions in a status line format.  If you change
+  * this number, you must manually change the sprintf() in make_status 
+  */
+-#define STATUS_FUNCTION(x) static Char * ## x (Window *window, int map, int key)
++#define STATUS_FUNCTION(x) static Char * x (Window *window, int map, int key)
+ #define MAX_FUNCTIONS 40
+ #define MAX_STATUS_USER 19
+ 
+--- a/source/term.c	2001-01-17 15:20:44.000000000 -0600
++++ b/source/term.c	2026-07-18 14:09:50.249165283 -0600
+@@ -88,7 +88,6 @@
+ #endif
+ 
+ extern  char    *getenv();
+-extern	char	*tparm();
+ 
+ /*
+  * The old code assumed termcap. termcap is almost always present, but on
+--- a/source/timer.c	2001-02-24 23:24:55.000000000 -0600
++++ b/source/timer.c	2026-07-18 14:09:50.250334062 -0600
+@@ -145,7 +145,7 @@
+  * This is put here on purpose -- we dont want any of the above functions
+  * to have any knowledge of this struct.
+  */
+-static TimerList *PendingTimers;
++TimerList *PendingTimers;
+ static char *schedule_timer (TimerList *ntimer);
+ 
+ static char *current_exec_timer = empty_string;
+--- a/include/irc_std.h	2000-10-15 19:39:24.000000000 -0600
++++ b/include/irc_std.h	2026-07-18 14:51:27.187294811 -0600
+@@ -139,7 +139,7 @@
+ # define __N
+ # define __inline__
+ #else
+-# if (__GNUC__ >= 2) && (__GNUC_MINOR__ >= 7)
++# if (__GNUC__ > 2) || ((__GNUC__ == 2) && (__GNUC_MINOR__ >= 7))
+ #  define __A(x) __attribute__ ((format (printf, x, x + 1)))
+ #  define __N    __attribute__ ((noreturn))
+ # else

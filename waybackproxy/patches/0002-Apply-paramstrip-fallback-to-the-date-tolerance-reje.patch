@@ -1,0 +1,39 @@
+From 08df2af9f95e96599c6a3e5c294dba9f5b1b9998 Mon Sep 17 00:00:00 2001
+From: bbyrns <brookb@gmail.com>
+Date: Thu, 16 Jul 2026 16:13:55 -0600
+Subject: [PATCH 2/2] Apply paramstrip fallback to the date tolerance rejection
+ path
+
+A URL only archived in its param'd form at a much later date (e.g. the
+Napster client's home.html?02b103, closest capture Oct 2001) previously
+exited through the DATE_TOLERANCE check with a 412 before the 404-path
+strip fallback could fire. Give the tolerance rejection the same
+strip-and-redirect fallback for sites listed in paramstrip.txt.
+
+Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
+---
+ waybackproxy.py | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/waybackproxy.py b/waybackproxy.py
+index 20104db..f10fe68 100644
+--- a/waybackproxy.py
++++ b/waybackproxy.py
+@@ -465,7 +465,13 @@ class Handler(socketserver.BaseRequestHandler):
+ 						conn.release_conn()
+ 						_print('[!]', requested_date, 'is outside the configured tolerance of', DATE_TOLERANCE, 'days')
+ 						if not self.guess_and_send_redirect(http_version, archived_url):
+-							self.send_error_page(http_version, 412, 'Snapshot ' + requested_date + ' not available')
++							# Fall back to retrying without query parameters on sites listed in paramstrip.txt.
++							if '?' in archived_url and self.should_strip_params(archived_url):
++								stripped = archived_url.split('?', 1)[0]
++								_print('[r] [q]', stripped)
++								self.send_redirect_page(http_version, stripped, 302)
++							else:
++								self.send_error_page(http_version, 412, 'Snapshot ' + requested_date + ' not available')
+ 						return
+ 
+ 			# Consume all data.
+-- 
+2.43.0
+

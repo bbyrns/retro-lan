@@ -1,0 +1,55 @@
+# smb.conf.template — retro-samba
+#
+# Deployed by provision.sh via envsubst; only ${SHARE_PATH} and ${LAN_SUBNET}
+# are substituted. Every non-obvious setting here exists for a reason — see
+# README.md ("Why these settings") before changing anything.
+
+[global]
+   server string = Retro File Server
+   netbios name = RETRO
+   workgroup = WORKGROUP
+
+   # Legacy protocol + auth for Win 3.11 / 9x clients (README: "Protocol and
+   # authentication"). Max protocol is deliberately left at the default (SMB3)
+   # so modern clients negotiate up.
+   server min protocol = NT1
+   ntlm auth = yes
+   lanman auth = yes
+   disable netbios = no
+   smb ports = 139 445
+
+   # Win the NetBIOS browse-master election outright (README: "Browse master").
+   wins support = yes
+   local master = yes
+   preferred master = yes
+   os level = 255
+   domain master = yes
+
+   # Guest-only access model (README: "Guest access").
+   security = user
+   map to guest = Bad User
+
+   log level = 1
+   hosts allow = ${LAN_SUBNET}
+   hosts deny = 0.0.0.0/0
+   change notify = no
+
+   # NT-family clients need FILE_EXECUTE to launch binaries off the share
+   # (README: "Running programs from the share").
+   acl allow execute always = yes
+
+[retro]
+   path = ${SHARE_PATH}
+   browseable = yes
+   writable = yes
+   guest ok = yes
+   force user = nobody
+   force group = nogroup
+   create mask = 0666
+   directory mask = 0777
+   inherit permissions = yes
+#   store dos attributes = yes
+#   map readonly = no
+#   map archive = no
+#   map system = no
+#   map hidden = no

@@ -1,0 +1,12 @@
+{
+    "HOST": "",
+    "LISTEN_PORT": 8888,
+    "DATE": "20001109",
+    "DATE_TOLERANCE": 365,
+    "GEOCITIES_FIX": true,
+    "QUICK_IMAGES": false,
+    "WAYBACK_API": true,
+    "CONTENT_TYPE_ENCODING": true,
+    "SILENT": false,
+    "SETTINGS_PAGE": true
+}

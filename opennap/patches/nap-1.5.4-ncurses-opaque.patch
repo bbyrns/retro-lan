@@ -1,0 +1,59 @@
+Build fix: use the curses API instead of poking WINDOW internals.
+
+ncurses packages built with opaque curses (NCURSES_OPAQUE hardcoded to 1,
+e.g. Ubuntu 24.04's libncurses-dev) hide struct _win_st, so direct access
+to _begy/_begx/_maxy/_maxx no longer compiles. Replace with mvwin() and
+getmaxy()/getmaxx() (which return _maxy+1/_maxx+1 — offsets adjusted).
+Behavior-identical on classic non-opaque ncurses (Debian 12), where the
+reference build compiled the original code unchanged.
+
+Apply from the nap-1.5.4 source root with: patch -p1
+
+--- a/src/winio.c	2002-12-10 14:16:07.000000000 -0600
++++ b/src/winio.c	2026-07-18 13:25:54.416909056 -0600
+@@ -228,10 +228,8 @@
+   ioctl(fileno(stdin), TIOCGWINSZ, &ws);
+   
+   resizeterm(ws.ws_row, ws.ws_col);
+-  winput->_begy = LINES-1;
+-  winput->_begx = 0;
+-  sep->_begy = LINES-2;
+-  sep->_begx = 0;
++  mvwin(winput, LINES-1, 0);
++  mvwin(sep, LINES-2, 0);
+   if (info.notop)
+     wresize(wchan, LINES-2, COLS);
+   else
+@@ -267,10 +265,10 @@
+ 
+ void wstats(WINDOW *win)
+ {
+-  wp(win, "stdscr to %i - %i\n", stdscr->_maxy, stdscr->_maxx);
+-  wp(win, "winput to %i - %i\n", winput->_maxy, winput->_maxx);
+-  wp(win, "sep to %i - %i\n", sep->_maxy, sep->_maxx);
+-  wp(win, "wchan to %i - %i\n", wchan->_maxy, wchan->_maxx);
++  wp(win, "stdscr to %i - %i\n", getmaxy(stdscr)-1, getmaxx(stdscr)-1);
++  wp(win, "winput to %i - %i\n", getmaxy(winput)-1, getmaxx(winput)-1);
++  wp(win, "sep to %i - %i\n", getmaxy(sep)-1, getmaxx(sep)-1);
++  wp(win, "wchan to %i - %i\n", getmaxy(wchan)-1, getmaxx(wchan)-1);
+   wp(win, "LINES/COLS to %i - %i\n", LINES, COLS);
+   drw(win);
+ }
+@@ -756,7 +754,7 @@
+   if (cur == NULL)
+     return;
+   
+-  i = win->_maxy-1;
++  i = getmaxy(win)-2;
+   
+   if (cur->chan && (wmode && cur->chan != curchan))
+     i++;
+@@ -771,7 +769,7 @@
+     i--;
+   }
+   
+-  c = win->_maxy;
++  c = getmaxy(win)-1;
+   
+   for (j=0,i=0; i<=c; cur=cur->next)
+   {

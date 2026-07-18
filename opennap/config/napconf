@@ -1,0 +1,176 @@
+# nap config file. Note: for boolean options, 1=true, 0=false
+
+# your napster username
+user=library
+
+# your napster password - optional
+pass=changeme
+
+# your napster email address
+email=user@example.com
+
+# list of upload directories, separated by semicolons
+upload=/mnt/nas/VINTAGE-MUZAK
+
+# your download directory
+download=/home/nap/downloads
+
+# your directory for incomplete files
+incomplete=/home/nap/downloads/incomplete
+
+# your connection speed, according to the following chart:
+#
+# Connection | Number
+# -------------------
+# Unknown    |  0
+# 14.4       |  1
+# 28.8       |  2
+# 33.6       |  3
+# 56.7       |  4
+# 64K ISDN   |  5
+# 128K ISDN  |  6
+# Cable      |  7
+# DSL        |  8
+# T1         |  9
+# T3 or >    | 10
+connection=9
+
+# maximal number of simultaneous uploads allowed
+maxuploads=9
+
+# maximum number of simultaneous uploads per user
+#maxupuser=
+
+# maximum number of simultaneous downloads allowed
+#maxdownloads=
+
+# maximum number of simultaneous downloads per user
+#maxdownuser=
+
+# list of servers, separated by semicolons (note: this is now ignored
+# and overwritten unless nometa is set)
+servers=172.16.1.211:8888
+
+# port or range of ports to use for client-client connections.
+# Set this to 0 if you are behind a firewall
+dataport=6699-6799
+
+# log file for transfer logs
+#logfile=
+
+# log file for logging everything
+#logallfile=
+
+# global bandwidth limit for downloads (in kB/s)
+#bandwidthdown=
+
+# download bandwidth limit per connection (in kB/s)
+#bandwidthdown1=
+
+# global bandwidth limit for uploads (in kB/s)
+#bandwidthup=
+
+# upload bandwidth limit per connection (in kB/s)
+#bandwidthup1=
+
+# should receipt of PONG packets be announced?
+#announcepongs=
+
+# time to delete stopped items from up- and download lists
+#autopurge=
+
+# time to delete stopped items from upload list
+#autopurgeup=
+
+# time to delete stopped items from download list
+#autopurgedown=
+
+# a string to send as an automatic reply to incoming user messages
+#autoreply=
+
+# automatically reconnect when connection to server lost?
+# (yes: systemd restarts the tmux wrapper if nap *exits*, but a lost server
+# connection leaves nap running disconnected — this covers that case)
+autorestart=1
+
+# timeout after this many seconds while connecting to server
+#connecttimeout=
+
+# should PgUp and PgDn move the screen, rather than the cursor, on the
+# search result screen?
+#cursorfollowsscreen=
+
+# debug level
+#debug=
+
+# shall we calculate MD5 hashes? Note that most servers don't use them.
+hash=1
+
+# fake client id for fooling servers that refuse connections from nap client
+#identity=
+
+# suffix to use for incomplete files
+#incompletesuffix=
+
+# location of your library file
+#libraryfile=
+
+# URL of a napigator-style metaserver
+#metaserver=
+
+# timeout for connecting to metaserver
+#metatimeout=
+
+# relative or absolute filename of the napping program to use
+#napping=
+
+# timeout for retrieving news
+#newstimeout=
+
+# should the /set command be quiet?
+#noechosets=
+
+# should filename masquerading be disabled?
+#nomasq=1
+
+# skip connecting to metaserver on startup?
+nometa=1
+
+# do you want to skip news about new releases on startup?
+#nonews=
+
+# do you want to disable pings?
+#noping=
+
+# should search results be displayed on the main screen?
+#noresultscreen=
+
+# should main screen not scroll to bottom automatically on output?
+#noscroll=
+
+# URL of http proxy, if needed to access www through firewall
+#proxy=
+
+# should your open channels to be saved between sessions?
+#savechannels=
+
+# should password be saved in config file?
+#savepass=
+
+# limit on the number of lines in main screen, or 0 for no limit
+#scrollsize=
+
+# default keystrokes for search result screen appearance
+#sdefaults=
+
+# semicolon-separated list of file extensions to share in addition to mp3 files
+# Case insensitive. Use '*' for 'all files'.
+#sharetypes=
+
+# display a message when upload limit is reached?
+#showtoomanyuploads=
+
+# size of the largest incomplete file which will be auto-removed
+#turdsize=
+
+# other user variables:
